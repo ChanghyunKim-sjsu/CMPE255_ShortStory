@@ -9,7 +9,7 @@ CMPE 255 (Data Mining), San Jose State University. Short Story assignment (indiv
 | Medium article | TODO |
 | Slides (SlideShare) | TODO |
 | Slides (PDF/PPT in this repo) | [PDF](slides/ShortStory_GNN_Transportation.pdf) · [PPTX](slides/ShortStory_GNN_Transportation.pptx) |
-| Video (10-15 min) | TODO: `video/` or YouTube link |
+| Video (10-15 min) | [YouTube](https://youtu.be/8KIl_apb6FM) |
 
 ## Summary
 
