@@ -13,11 +13,11 @@ CMPE 255 (Data Mining), San Jose State University. Short Story assignment (indiv
 
 ## Summary
 
-TODO: 3-5 sentences in my own words on what this story covers and what I concluded.
+This project explores GNNs in transportation through three papers: Xue et al.’s review, IGSTGNN, and FaST. Xue et al. provide an overview of the field, IGSTGNN adds incident information to traffic prediction, and FaST addresses the memory and computing challenges of forecasting far ahead on very large graphs. I learned that the benefits vary by dataset, so I would start with a simple model and add complexity only when the results justify it.
 
 ## Why data mining?
 
-TODO: Why this topic belongs in a data mining course (graph-structured data, spatio-temporal pattern mining, prediction, evaluation).
+A single sensor reading does not tell the whole story because traffic changes over time and congestion can spread to connected roads. The data mining task is to learn these patterns, use them to predict future traffic, and evaluate the predictions with metrics such as MAE.
 
 ## Papers covered
 
