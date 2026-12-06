@@ -6,6 +6,8 @@ Outputs (1920x1080 PNG, 16:9):
   figures/memory_fast_672.png    FaST Table 4 (arXiv 2601.05174)
   figures/metrics_example.png    Illustrative MAE / RMSE / MAPE example (made-up numbers)
   figures/industry_vs_academia.png  Table image (Medium has no tables), survey Table 4
+  figures/graph_map_to_graph.png    Slide 4 drawing: road map -> graph (schematic)
+  figures/graph_message_passing.png Slide 5 drawing: message passing, 1 and 2 layers (schematic)
 """
 import math
 from pathlib import Path
@@ -260,9 +262,118 @@ def chart_table():
     plt.close(fig)
 
 
+NAVY = "#1B2B4B"
+LIGHT_ORANGE = "#fbc7ad"
+ORANGE_C = "#f47230"
+GRAY_NODE = "#e4e7ec"
+# Shared 5-sensor toy graph (same on both slides). Edges: S1-S2, S2-S3, S2-S4, S4-S5.
+POS = {"S1": (0.0, 2.0), "S2": (1.6, 1.2), "S3": (3.2, 2.0), "S4": (1.6, -0.2), "S5": (3.2, -1.0)}
+EDGES = [("S1", "S2"), ("S2", "S3"), ("S2", "S4"), ("S4", "S5")]
+
+
+def _toy_fig(w, h):
+    fig, ax = plt.subplots(figsize=(w, h), dpi=300)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    return fig, ax
+
+
+def _node(ax, xy, label, fc, ec=NAVY, lw=1.6, r=0.42, tc=TEXT):
+    ax.add_patch(plt.Circle(xy, r, fc=fc, ec=ec, lw=lw, zorder=3))
+    ax.text(xy[0], xy[1], label, ha="center", va="center", fontsize=15, fontweight="bold", color=tc, zorder=4)
+
+
+def _arrow(ax, a, b, color, lw=2.6, r=0.42, rad=0.0):
+    (x1, y1), (x2, y2) = a, b
+    d = math.hypot(x2 - x1, y2 - y1)
+    ux, uy = (x2 - x1) / d, (y2 - y1) / d
+    ax.annotate("", xy=(x2 - ux * (r + 0.05), y2 - uy * (r + 0.05)), xytext=(x1 + ux * (r + 0.05), y1 + uy * (r + 0.05)),
+                arrowprops=dict(arrowstyle="-|>", color=color, lw=lw, shrinkA=0, shrinkB=0, mutation_scale=18,
+                                connectionstyle=f"arc3,rad={rad}"), zorder=2)
+
+
+def chart_graph_map():
+    fig, ax = _toy_fig(5.9, 4.7)
+    ox = 6.4  # x offset of the right panel
+    # left: road map (thick roads, small sensor dots)
+    for a, b in EDGES:
+        (x1, y1), (x2, y2) = POS[a], POS[b]
+        ax.plot([x1, x2], [y1, y2], color="#cfd4dc", lw=11, solid_capstyle="round", zorder=1)
+    for a, b in [("S1", "S2"), ("S2", "S3"), ("S2", "S4")]:
+        (x1, y1), (x2, y2) = POS[a], POS[b]
+        # orange stretch near the junction suggests congestion
+        t = 0.45
+        xa, ya = POS["S2"]
+        xb, yb = POS[a] if b == "S2" else POS[b]
+        ax.plot([xa, xa + (xb - xa) * t], [ya, ya + (yb - ya) * t], color=ORANGE_C, lw=11, solid_capstyle="round", zorder=1.5, alpha=0.9)
+    for k, xy in POS.items():
+        ax.add_patch(plt.Circle(xy, 0.16, fc="white", ec=NAVY, lw=1.6, zorder=3))
+        if k == "S4":
+            ax.text(xy[0] - 0.35, xy[1], k, ha="right", va="center", fontsize=12, color=NAVY, fontweight="bold")
+        else:
+            ax.text(xy[0], xy[1] + 0.42, k, ha="center", va="bottom", fontsize=12, color=NAVY, fontweight="bold")
+    # right: graph
+    for a, b in EDGES:
+        (x1, y1), (x2, y2) = POS[a], POS[b]
+        ax.plot([x1 + ox, x2 + ox], [y1, y2], color="#5F6B7E", lw=2, zorder=1)
+    fills = {"S1": LIGHT_ORANGE, "S2": ORANGE_C, "S3": LIGHT_ORANGE, "S4": LIGHT_ORANGE, "S5": "#a9cdf5"}
+    for k, (x, y) in POS.items():
+        _node(ax, (x + ox, y), k, fills[k], tc="white" if k == "S2" else TEXT)
+    # arrow between panels
+    ax.annotate("", xy=(ox - 1.1, 0.5), xytext=(3.9, 0.5), arrowprops=dict(arrowstyle="-|>", color=NAVY, lw=3, mutation_scale=22))
+    ax.text((ox - 1.1 + 3.9) / 2, 0.8, "abstract", ha="center", fontsize=13, color=NAVY)
+    ax.text(1.6, 3.1, "Road map", ha="center", fontsize=17, fontweight="bold", color=NAVY)
+    ax.text(1.6 + ox, 3.1, "Graph", ha="center", fontsize=17, fontweight="bold", color=NAVY)
+    ax.text(1.6 + ox / 2, -2.0, "node = sensor      edge = road link", ha="center", fontsize=13, color=TEXT_2)
+    ax.set_xlim(-0.8, ox + 4.0)
+    ax.set_ylim(-2.4, 3.5)
+    fig.savefig(OUT / "graph_map_to_graph.png", bbox_inches="tight", pad_inches=0.05)
+    plt.close(fig)
+
+
+def chart_message_passing():
+    fig, axes = plt.subplots(1, 2, figsize=(5.8, 4.7), dpi=300)
+    for ax in axes:
+        ax.set_aspect("equal")
+        ax.axis("off")
+        ax.set_xlim(-0.8, 4.0)
+        ax.set_ylim(-2.75, 3.4)
+        for a, b in EDGES:
+            (x1, y1), (x2, y2) = POS[a], POS[b]
+            ax.plot([x1, x2], [y1, y2], color="#d3d8e0", lw=1.5, zorder=1)
+    # Layer 1: neighbors of S2 send messages; S5 not seen yet
+    ax = axes[0]
+    for k in ("S1", "S3", "S4"):
+        _arrow(ax, POS[k], POS["S2"], NAVY)
+        _node(ax, POS[k], k, LIGHT_ORANGE)
+    _node(ax, POS["S5"], "S5", GRAY_NODE, ec="#b5b5b5", tc="#8a8f98")
+    _node(ax, POS["S2"], "S2", HIGHLIGHT, ec=NAVY, lw=3, tc="white")
+    ax.text(1.6, 3.0, "Layer 1", ha="center", fontsize=17, fontweight="bold", color=NAVY)
+    ax.text(1.6, -1.95, "aggregate, then update", ha="center", fontsize=12.5, color=NAVY)
+    ax.text(1.6, -2.5, "S2 sees its 1-hop neighbors", ha="center", fontsize=11.5, color=TEXT_2)
+    # Layer 2: S5 reaches S2 through S4
+    ax = axes[1]
+    _arrow(ax, POS["S5"], POS["S4"], ORANGE_C, lw=3.2)
+    _arrow(ax, POS["S4"], POS["S2"], ORANGE_C, lw=3.2)
+    for k in ("S1", "S3"):
+        _arrow(ax, POS[k], POS["S2"], "#9aa6bb")
+        _node(ax, POS[k], k, LIGHT_ORANGE)
+    _node(ax, POS["S4"], "S4", LIGHT_ORANGE)
+    _node(ax, POS["S5"], "S5", "#a9cdf5")
+    _node(ax, POS["S2"], "S2", HIGHLIGHT, ec=NAVY, lw=3, tc="white")
+    ax.text(1.6, 3.0, "Layer 2", ha="center", fontsize=17, fontweight="bold", color=NAVY)
+    ax.text(1.6, -1.95, "S5 reaches S2", ha="center", fontsize=12.5, color=ORANGE_C, fontweight="bold")
+    ax.text(1.6, -2.5, "after 2 layers (2 hops)", ha="center", fontsize=11.5, color=TEXT_2)
+    fig.subplots_adjust(wspace=0.02, left=0.01, right=0.99, top=0.99, bottom=0.01)
+    fig.savefig(OUT / "graph_message_passing.png", pad_inches=0.05)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     chart_ablation()
     chart_memory()
     chart_metrics()
     chart_table()
     print("saved to", OUT)
+    chart_graph_map()
+    chart_message_passing()
